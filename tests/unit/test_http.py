@@ -284,6 +284,48 @@ async def test_indicators_search_and_load():
     assert exc_nf.value.code == "NOT_FOUND"
     assert exc_nf.value.message == 'Inexistent or unsupported indicator: "not found"'
 
+    il = "bmI9Ks46_abc==_xyz"
+    f_defaults, _ = mock_fetch(
+        lambda *_: json_resp(
+            {
+                "success": True,
+                "result": {
+                    "metaInfo": {
+                        "scriptIdPart": "STD;RSI",
+                        "description": "Relative Strength Index",
+                        "shortDescription": "RSI",
+                        "pine": {"version": "15.0"},
+                        "inputs": [{"id": "text", "name": "ILScript", "defval": "", "type": "text"}],
+                        "defaults": {"inputs": {"text": il}},
+                        "styles": {},
+                        "plots": [],
+                    }
+                },
+            }
+        )
+    )
+    ind_new = await getIndicator("STD;RSI", {"fetch": f_defaults})
+    assert ind_new.script == il
+
+    f_missing_script, _ = mock_fetch(
+        lambda *_: json_resp(
+            {
+                "success": True,
+                "result": {
+                    "metaInfo": {
+                        "scriptIdPart": "STD;RSI",
+                        "inputs": [{"id": "in_0", "name": "Length", "defval": 14, "type": "integer"}],
+                        "styles": {},
+                        "plots": [],
+                    }
+                },
+            }
+        )
+    )
+    with pytest.raises(Exception) as exc_parse:
+        await getIndicator("STD;RSI", {"fetch": f_missing_script})
+    assert exc_parse.value.code == "PARSE_ERROR"
+
     f_priv, priv_calls = mock_fetch(
         lambda *_: json_resp(
             [

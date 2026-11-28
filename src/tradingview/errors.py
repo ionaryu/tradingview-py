@@ -22,6 +22,7 @@ TradingViewErrorCode = Literal[
     "TIMEOUT",
     "ABORTED",
     "CALLBACK_ERROR",
+    "LOOK_AHEAD",
 ]
 
 TradingViewErrorOptions = dict[str, Any]

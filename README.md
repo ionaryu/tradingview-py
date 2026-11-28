@@ -1,6 +1,6 @@
 # TradingView-API (Python Port)
 
-Python 1:1 port of [`@mathieuc/tradingview`](https://github.com/Mathieu2301/TradingView-API) (v4.0.0) — fetch historical candles, real-time quotes, Pine Script indicators, strategies, screener queries, watchlists, and technical analysis from TradingView via WebSockets and HTTP.
+Python 1:1 port of [`@mathieuc/tradingview`](https://github.com/Mathieu2301/TradingView-API) (v4.1.2) — fetch historical candles, real-time quotes, Pine Script indicators, strategies, screener queries, watchlists, backtests, and technical analysis from TradingView via WebSockets and HTTP.
 
 ## Features
 
@@ -9,6 +9,8 @@ Python 1:1 port of [`@mathieuc/tradingview`](https://github.com/Mathieu2301/Trad
   - `get_quote` / `getQuote`, `get_quotes` / `getQuotes`, `watch_quotes` / `watchQuotes`
   - `get_indicator_data` / `getIndicatorData`, `watch_indicator` / `watchIndicator` (built-in studies, Pine Script indicators, drawings/graphics, and strategy backtest reports)
   - `get_symbol_info` / `getSymbolInfo`
+- **Backtest API (`tradingview.backtest`)**:
+  - `backtest`, `backtest_many` / `backtestMany`, `run_backtest` / `runBacktest`, `fetch_snapshot` / `fetchSnapshot`, `freeze_snapshot` / `freezeSnapshot`, `load_snapshot` / `loadSnapshot`, `check_causality` / `checkCausality` (`LOOK_AHEAD` / repaint verification), `chart_data` / `chartData`, `format_report` / `formatReport`, `trades_to_csv` / `tradesToCsv`, built-in causal indicators (`sma`, `ema`, `rsi`, `atr`, `find_pivots`), exits (`fixed_exit`, `atr_exit`, `atr_trailing_exit`, `default_exits`), and `rsi_divergence`.
 - **Synchronous Convenience API (`tradingview.sync`)**:
   - Blocking wrappers (`sync.get_candles`, `sync.get_quote`, `sync.get_indicator_data`, `sync.search_markets`, `sync.get_screener`, etc.) for scripts and notebooks without managing `asyncio` loops manually.
 - **HTTP & Account API (`tradingview.http`)**:

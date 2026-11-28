@@ -6,6 +6,11 @@ import asyncio
 from concurrent.futures import ThreadPoolExecutor
 from typing import Any, Callable, Sequence, TypeVar
 
+from .backtest import (
+    backtest as _async_backtest,
+    backtest_many as _async_backtest_many,
+    fetch_snapshot as _async_fetch_snapshot,
+)
 from .data import (
     get_candles as _async_get_candles,
     get_indicator_data as _async_get_indicator_data,
@@ -168,7 +173,30 @@ def get_drawings(layout_id: str, options: dict[str, Any] | None = None, **kwargs
 getDrawings = get_drawings
 
 
+def fetch_snapshot(query: dict[str, Any] | None = None, **kwargs: Any) -> Any:
+    return _run_sync(_async_fetch_snapshot, query, **kwargs)
+
+
+fetchSnapshot = fetch_snapshot
+
+
+def backtest(query: dict[str, Any] | None = None, **kwargs: Any) -> Any:
+    return _run_sync(_async_backtest, query, **kwargs)
+
+
+def backtest_many(query: dict[str, Any] | None = None, **kwargs: Any) -> Any:
+    return _run_sync(_async_backtest_many, query, **kwargs)
+
+
+backtestMany = backtest_many
+
+
 __all__ = [
+    "backtest",
+    "backtest_many",
+    "backtestMany",
+    "fetch_snapshot",
+    "fetchSnapshot",
     "get_candles",
     "getCandles",
     "get_quote",

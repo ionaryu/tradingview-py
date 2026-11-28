@@ -170,6 +170,41 @@ def _parse_plots(styles: dict[str, Any], items: list[dict[str, Any]]) -> dict[st
     return plots
 
 
+COMPILED_SCRIPT_PREFIX = "bmI9Ks46_"
+
+
+def _compiled_script_or_none(value: Any) -> str | None:
+    return value if isinstance(value, str) and value.startswith(COMPILED_SCRIPT_PREFIX) else None
+
+
+def compiled_script_of(result: Any) -> str | None:
+    """Extracts the compiled ILScript from a `pine-facade/translate` result across historical formats."""
+    if not isinstance(result, dict):
+        return None
+    il_template = result.get("ilTemplate")
+    if isinstance(il_template, str) and il_template:
+        return il_template
+    meta = result.get("metaInfo")
+    if not isinstance(meta, dict):
+        return None
+    inputs = meta.get("inputs")
+    if isinstance(inputs, list):
+        for inp in inputs:
+            if isinstance(inp, dict) and inp.get("id") == "text":
+                found = _compiled_script_or_none(inp.get("defval"))
+                if found is not None:
+                    return found
+                break
+    defaults = meta.get("defaults")
+    def_inputs = defaults.get("inputs") if isinstance(defaults, dict) else None
+    if isinstance(def_inputs, dict):
+        return _compiled_script_or_none(def_inputs.get("text"))
+    return None
+
+
+compiledScriptOf = compiled_script_of
+
+
 def parse_indicator_definition(result: dict[str, Any], indicator_id: str, version: str) -> PineIndicator:
     """Converts a `pine-facade/translate` result into a `PineIndicator`."""
     meta = result.get("metaInfo") or {}
@@ -182,7 +217,7 @@ def parse_indicator_definition(result: dict[str, Any], indicator_id: str, versio
             "shortDescription": meta.get("shortDescription") or "",
             "inputs": _parse_inputs(meta.get("inputs") or []),
             "plots": _parse_plots(meta.get("styles") or {}, meta.get("plots") or []),
-            "script": result.get("ilTemplate") or "",
+            "script": compiled_script_of(result) or "",
         }
     )
 
@@ -210,6 +245,12 @@ async def get_indicator(
     if not isinstance(data, dict) or not data.get("success") or not isinstance(meta_info, dict) or meta_info.get("inputs") is None:
         reason = data.get("reason") if isinstance(data, dict) else None
         raise TradingViewError("NOT_FOUND", f'Inexistent or unsupported indicator: "{reason}"', {"details": data})
+    if not compiled_script_of(result_obj):
+        raise TradingViewError(
+            "PARSE_ERROR",
+            f'No compiled script in the definition of "{indicator_id}": TradingView changed the pine-facade/translate format again',
+            {"details": data},
+        )
     return parse_indicator_definition(result_obj, encoded_id, version)
 
 

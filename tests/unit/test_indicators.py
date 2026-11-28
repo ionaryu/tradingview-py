@@ -2,7 +2,7 @@ import time
 import pytest
 
 from tradingview.indicators.builtin_indicator import BuiltInIndicator
-from tradingview.http.indicators import parseIndicatorDefinition
+from tradingview.http.indicators import compiledScriptOf, parseIndicatorDefinition
 from tests.helpers.indicators import makePine
 
 
@@ -120,3 +120,33 @@ def test_parse_indicator_definition():
         "plot_2": "MA_line_3",
         "plot_3": "MA_line_colorer",
     }
+
+
+def test_compiled_script_of():
+    il = "bmI9Ks46_abc==_xyz"
+
+    def meta(text="", extra=None):
+        return {
+            "scriptIdPart": "STD;RSI",
+            "inputs": [
+                {"id": "text", "name": "ILScript", "defval": text, "type": "text", "isHidden": True},
+                {"id": "in_0", "name": "Length", "defval": 14, "type": "integer"},
+            ],
+            **(extra or {}),
+        }
+
+    assert compiledScriptOf({"ilTemplate": il, "metaInfo": meta()}) == il
+    assert compiledScriptOf({"metaInfo": meta(il)}) == il
+
+    result = {"metaInfo": meta("", {"defaults": {"inputs": {"text": il, "in_0": 14}}})}
+    assert compiledScriptOf(result) == il
+    indicator = parseIndicatorDefinition(result, "STD%3BRSI", "last")
+    assert indicator.script == il
+    assert list(indicator.inputs.keys()) == ["in_0"]
+
+    assert (
+        compiledScriptOf({"metaInfo": meta("", {"defaults": {"inputs": {"text": "plot(close)"}}})})
+        is None
+    )
+    assert compiledScriptOf({"metaInfo": meta()}) is None
+    assert compiledScriptOf(None) is None

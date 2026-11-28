@@ -9,7 +9,7 @@ from typing import Any, Callable, Sequence
 
 from ._types import AttrDict
 
-LANDING_URL = "https://molted.studio/dreams/market-watch-alerts"
+LANDING_URL = "https://molted.studio/dreams/ai-agent-for-tradingview-data?utm_source=github&utm_medium=cli&utm_campaign=tradingview-api"
 PACKAGE_SPEC = "@mathieuc/tradingview"
 AGENT_PROMPT = f"""Help me build a project using TradingView-API V4 ({PACKAGE_SPEC}).
 First ask what I want to build and inspect the current project and its instructions before making changes.
